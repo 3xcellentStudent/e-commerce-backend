@@ -66,12 +66,12 @@ public class CheckoutSessionCoordinator {
       
     OrderModel orderRes = ordersService.create(orderDataDto);
 
-    System.out.println(orderRes.getCheckoutId());
+    // System.out.println(orderRes.getCheckoutId());
 
-    Map<String, String> data = new HashMap<>();
-    data.put("clientSecret", sessionDto.clientSecret());
+    // Map<String, String> data = new HashMap<>();
+    // data.put("clientSecret", sessionDto.clientSecret());
     // 
-    return ResponseEntity.ok(data);
+    return ResponseEntity.ok(sessionDto.clientSecret());
   }
 
   public ResponseEntity<Object> updateExpiredSession(StripeCheckoutExpiredDto object){

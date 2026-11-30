@@ -40,7 +40,7 @@ public class ProductParentModel {
   private @Id String id;
   // private Integer rating;
   private @NotBlank @TextIndexed String productName;
-  private @NotEmpty Descriptions descriptions;
+  private @NotEmpty Description description;
   private @Builder.Default List<ProductVariationModel> variations = List.of();
   private @NotEmpty Specifications specifications;
   private List<MediaContent> mediaContent;
@@ -60,9 +60,9 @@ public class ProductParentModel {
   @Data
   @NoArgsConstructor
   @AllArgsConstructor
-  public static class Descriptions {
-    private @NotBlank String summary;
-    private @NotEmpty List<String> presentable;
+  public static class Description {
+    private @NotBlank String summary = "";
+    private @NotEmpty List<String> presentable = List.of();
   }
 
   @Data
@@ -107,7 +107,7 @@ public class ProductParentModel {
 
   public ProductParentModel(CreateNewProductDto data){
     this.productName = data.productName();
-    this.descriptions = data.descriptions();
+    this.description = data.description() != null ? data.description() : new Description();
     this.variations =  List.of();
     this.specifications = data.specifications();
     this.mediaContent = data.mediaContent();

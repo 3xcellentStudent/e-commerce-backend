@@ -93,9 +93,10 @@ public class ProductParentController {
   }
 
   @GetMapping("/get/id")
-  public ResponseEntity<Object> findManyById(@RequestParam @NotEmpty List<String> ids){
-    List<ProductParentModel> documentsList = mainService.findManyById("_id", ids, ProductParentModel.class, parentCollection);
-    return ResponseEntity.ok(documentsList);
+  public ResponseEntity<Object> findById(@RequestParam @NotBlank String id){
+    ProductParentModel document = mainService
+    .findById(id, ProductParentModel.class, parentCollection);
+    return ResponseEntity.ok(document);
   }
 
   @GetMapping("/get/cascade/id")

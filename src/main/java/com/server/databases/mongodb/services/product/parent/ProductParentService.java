@@ -40,7 +40,7 @@ public class ProductParentService {
   public ProductParentModel createOne(CreateNewProductDto body){
     ProductParentModel dto = new ProductParentModel(body);
 
-    dto.setMediaContent(body.mediaContent());
+    // dto.setMediaContent(body.mediaContent());
 
     ProductParentModel insertedDocument = mongoTemplate.insert(dto, currentCollection);
     
