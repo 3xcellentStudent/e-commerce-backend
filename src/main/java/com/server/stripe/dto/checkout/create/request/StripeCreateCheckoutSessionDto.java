@@ -1,6 +1,6 @@
 package com.server.stripe.dto.checkout.create.request;
 
-import com.server.databases.mongodb.models.product.variation.ProductVariationModel.VariationOptions;
+import com.server.databases.mongodb.models.product.variation.ProductVariationModel.Option;
 
 public record StripeCreateCheckoutSessionDto(
   String id, 
@@ -9,7 +9,7 @@ public record StripeCreateCheckoutSessionDto(
   long priceInCents, 
   String currency, 
   String variationName, 
-  VariationOptions variationOptions, 
+  Option option, 
   String collection, 
   long createdAt, 
   long updatedAt
