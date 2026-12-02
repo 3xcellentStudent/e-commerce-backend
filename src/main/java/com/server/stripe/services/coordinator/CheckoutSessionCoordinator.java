@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +42,8 @@ public class CheckoutSessionCoordinator {
   private StripeExpireCheckoutSessionService expireCheckoutService;
   @Autowired
   private ProductVariationService productVariationService;
+
+  private Logger logger = LoggerFactory.getLogger(CheckoutSessionCoordinator.class);
 
   @Transactional
   public ResponseEntity<Object> createSession(List<CheckoutCreateSessionClientRequestDto> cart){
@@ -78,11 +82,15 @@ public class CheckoutSessionCoordinator {
     ResponseEntity<StripeCheckoutExpiredDto> stripeResponse = expireSessionService.getOne(object.id());
 
     if(!stripeResponse.getStatusCode().is2xxSuccessful()){
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong while processing Stripe retrieve expired session !");
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+      .body("Something went wrong while processing Stripe retrieve expired session !");
     }
 
     OrdersFindOneAndModifyDto dto = new OrdersFindOneAndModifyDto(
-      object.id(), null, OrdersStatusesType.valueOf(object.status().toUpperCase()).name(), OrdersProcessingType.CANCELLED.name()
+      object.id(), 
+      null, 
+      OrdersStatusesType.valueOf(object.status().toUpperCase()).name(), 
+      OrdersProcessingType.CANCELLED.name()
     );
 
     OrderModel updatedDoc = ordersService.updateOneById(dto, OrdersStatusesType.valueOf(object.status().toUpperCase()).name());
@@ -92,16 +100,20 @@ public class CheckoutSessionCoordinator {
 
   @Scheduled(fixedRate = 1800000)
   public void scheduledUpdate(){
-    List<OrderModel> matchedOrders = ordersService.getOpenOrders("status", List.of(OrdersStatusesType.OPEN.name()));
-    System.out.println("ORDERS:" + matchedOrders.size());
-
-    if(matchedOrders.size() == 0){
-      return;
+    try {
+      List<OrderModel> matchedOrders = ordersService.getExpiredOrders();
+      System.out.println("ORDERS:" + matchedOrders.size());
+  
+      if(matchedOrders.size() == 0){
+        return;
+      }
+  
+      List<StripeCheckoutExpiredDto> sessionsList = expireCheckoutService
+      .getMulti(matchedOrders.stream().map(entity -> entity.getCheckoutId()).toList());
+  
+      ordersService.bulkUpdate(sessionsList);
+    } catch(Exception error){
+      logger.error("Failed to bulk update expired orders !", error);
     }
-
-    List<StripeCheckoutExpiredDto> sessionsList = expireCheckoutService
-    .getMulti(matchedOrders.stream().map(entity -> entity.getCheckoutId()).toList());
-
-    ordersService.bulkUpdate(sessionsList);
   }
 }

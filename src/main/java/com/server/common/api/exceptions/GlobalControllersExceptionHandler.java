@@ -32,7 +32,7 @@ public class GlobalControllersExceptionHandler {
   private static final Logger logger = LoggerFactory.getLogger(GlobalControllersExceptionHandler.class);
 
   private ResponseEntity<Map<String, Object>> buildResponse(HttpStatus status, String message, Exception ex, Object data){
-    logger.error("Error intercepted: {} - Details: {}", message, ex.getMessage());
+    logger.error("Error intercepted: {} - Details: {}", message, ex);
     
     Map<String, Object> body = new HashMap<>();
     body.put("timestamp", Instant.now().toString());

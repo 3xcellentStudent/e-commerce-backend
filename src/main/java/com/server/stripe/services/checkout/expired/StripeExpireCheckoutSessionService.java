@@ -4,12 +4,17 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import com.server.stripe.dto.checkout.expired.StripeCheckoutExpiredDto;
@@ -26,6 +31,8 @@ public class StripeExpireCheckoutSessionService {
 
   private final RestClient restClient;
 
+  private Logger logger = LoggerFactory.getLogger(StripeExpireCheckoutSessionService.class);
+
   public StripeExpireCheckoutSessionService(){
     HttpClient httpClient = HttpClient.newBuilder()
     .connectTimeout(Duration.ofSeconds(2))
@@ -40,7 +47,7 @@ public class StripeExpireCheckoutSessionService {
   }
 
   public ResponseEntity<StripeCheckoutExpiredDto> getOne(String id){
-      ResponseEntity<StripeCheckoutExpiredDto> httpResponse = restClient.get()
+    ResponseEntity<StripeCheckoutExpiredDto> httpResponse = restClient.get()
     .uri(URI.create(stripeRetrieveCkeckoutEndpoint + "/" + id))
     .header("Authorization", "Bearer " + tokenSecret)
     .header("Stripe-Version", stripeApiVersion)
@@ -56,10 +63,27 @@ public class StripeExpireCheckoutSessionService {
     }
 
     List<CompletableFuture<StripeCheckoutExpiredDto>> futuresList = ids.stream()
-    .map(id -> CompletableFuture.supplyAsync(() -> getOne(id).getBody())).toList();
+    .map(id -> CompletableFuture.supplyAsync(() -> {
+      try {
+        return getOne(id).getBody();
+      } catch (HttpClientErrorException.NotFound error) {
+        logger.warn("Checkout session not found in Stripe (404), skipping id={}", id);
+        return null;
+      }
+    }))
+    .toList();
 
     CompletableFuture.allOf(futuresList.toArray(new CompletableFuture[0])).join();
 
-    return futuresList.stream().map(future -> future.join()).toList();
+    return futuresList.stream().map(future -> {
+      try {
+        return future.join();
+      } catch(CompletionException error){
+        logger.error("Failed to fetch checkout session in batch", error);
+        return null;
+      }
+    })
+    .filter(Objects::nonNull)
+    .toList();
   }
 }

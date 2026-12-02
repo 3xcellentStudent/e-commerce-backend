@@ -43,15 +43,21 @@ public class StripeCreateCheckoutSessionService {
     .build();
   }
   
-  public ResponseEntity<StripeCheckoutCompletedDto> create(List<CheckoutCreateSessionClientRequestDto> cart, List<ProductVariationModel> validatedArray){
-    String stringRequestBody = createRequest(validatedArray);
+  public ResponseEntity<StripeCheckoutCompletedDto> create(
+    List<CheckoutCreateSessionClientRequestDto> cart, 
+    List<ProductVariationModel> validatedArray
+  ){
+    String stringRequestBody = createRequest(cart, validatedArray);
 
     ResponseEntity<StripeCheckoutCompletedDto> response = sendRequest(stringRequestBody);
 
     return response;
   }
 
-  private String createRequest(List<ProductVariationModel> validatedArray){
+  private String createRequest(
+    List<CheckoutCreateSessionClientRequestDto> cart,
+    List<ProductVariationModel> validatedArray
+  ){
     
     StringBuilder requestBody = new StringBuilder();
     
@@ -67,11 +73,12 @@ public class StripeCreateCheckoutSessionService {
     
     for(int i = 0; i < validatedArray.size(); i++){
       ProductVariationModel entity = validatedArray.get(i);
+      CheckoutCreateSessionClientRequestDto cartEntity = cart.get(i);
 
       requestBody.append("&line_items[" + i + "][price_data][currency]=" + entity.getStockInfo().getCurrency());
       requestBody.append("&line_items[" + i + "][price_data][product_data][name]=" + entity.getProductName());
       requestBody.append("&line_items[" + i + "][price_data][unit_amount]=" + entity.getStockInfo().getPriceInCents());
-      requestBody.append("&line_items[" + i + "][quantity]=" + entity.getStockInfo().getAmountAvailable());
+      requestBody.append("&line_items[" + i + "][quantity]=" + cartEntity.quantity());
     }
 
     return requestBody.toString();

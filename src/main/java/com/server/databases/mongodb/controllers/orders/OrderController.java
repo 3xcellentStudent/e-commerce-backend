@@ -84,7 +84,7 @@ public class OrderController {
 
   @GetMapping("/get/by/selector")
   public ResponseEntity<Object> getAllBySelector(@RequestParam @NotBlank String selector, @RequestParam @NotEmpty List<String> status){
-    return ResponseEntity.ok(ordersService.getOpenOrders(selector, status));
+    return ResponseEntity.ok(ordersService.getExpiredOrders());
   }
 
   @PatchMapping("/update")

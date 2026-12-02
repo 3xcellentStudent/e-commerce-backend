@@ -1,5 +1,7 @@
 package com.server.databases.mongodb.services.orders;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mongodb.bulk.BulkWriteResult;
+import com.server.common.api.exceptions.mongo.ResourceNotFoundException;
 import com.server.common.dto.stripe.orders.OrdersFindOneAndModifyDto;
 import com.server.common.types.stripe.orders.OrdersStatusesType;
 import com.server.databases.mongodb.models.orders.OrderModel;
@@ -52,8 +55,10 @@ public class OrdersService {
     return updatedDoc;
   }
 
-  @Transactional
   public Integer bulkUpdate(List<StripeCheckoutExpiredDto> sessionsList){
+    if(sessionsList.isEmpty()){
+      return 0;
+    }
     BulkOperations bulkOps = mongoTemplate.bulkOps(BulkMode.UNORDERED, OrderModel.class, ordersCollection);
     
     sessionsList.forEach(entity -> {
@@ -82,8 +87,12 @@ public class OrdersService {
     return foundDoc;
   }
 
-  public List<OrderModel> getOpenOrders(String selector, List<String> status){
-    Query query = Query.query(Criteria.where(selector).in(status));
+  public List<OrderModel> getExpiredOrders(){
+    Criteria criteria = Criteria
+    .where("status").in(List.of(OrdersStatusesType.OPEN.name(), OrdersStatusesType.EXPIRED.name()))
+    .and("expiresAt").lt(Instant.now().minus(Duration.ofHours(1)));
+
+    Query query = Query.query(criteria);
 
     List<OrderModel> foundDocs = mongoTemplate.find(query, OrderModel.class, ordersCollection);
 

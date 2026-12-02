@@ -88,37 +88,4 @@ public class MongoDbCartValidator {
     }
   }
 
-  // private void cartValidation(
-  //   List<CheckoutCreateSessionClientRequestDto> cart, 
-  //   Map<String, ProductVariationModel> mapProducts, 
-  //   ArrayList<CartValidationErrorEntityDto> errorsArray
-  // ){
-  //   cart.forEach(entity -> {
-  //     String id = entity.id();
-  //     System.out.println(id + " " + mapProducts.containsKey(id));
-  //     if(!mapProducts.containsKey(id)){
-  //       errorsArray.add(new CartValidationErrorEntityDto(
-  //         id, 
-  //         entity.quantity(), 
-  //         0, 
-  //         CartValidationErrorType.NOT_EXISTING
-  //       ));
-  //     } else if(mapProducts.get(id).getStockInfo().getStockAmountAvailable() <= 0){
-  //       errorsArray.add(new CartValidationErrorEntityDto(
-  //         id, 
-  //         entity.quantity(), 
-  //         mapProducts.get(id).getStockInfo().getStockAmountAvailable(), 
-  //         CartValidationErrorType.OUT_OF_STOCK
-  //       ));
-  //     } else if(mapProducts.get(id).getStockInfo().getStockAmountAvailable() - entity.quantity() < 0){
-  //       errorsArray.add(new CartValidationErrorEntityDto(
-  //         id, 
-  //         entity.quantity(), 
-  //         mapProducts.get(id).getStockInfo().getStockAmountAvailable(), 
-  //         CartValidationErrorType.WRONG_QUANTITY
-  //       ));
-  //     }
-  //   });
-  // }
-
 }
