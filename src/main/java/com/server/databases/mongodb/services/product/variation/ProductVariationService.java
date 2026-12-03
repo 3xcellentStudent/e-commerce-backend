@@ -51,8 +51,8 @@ public class ProductVariationService {
       Query query = Query.query(Criteria.where("_id").is(entity.id()));
 
       Update update = new Update();
-      update.inc("stockInfo.stockAmountAvailable", -entity.quantity());
-      update.inc("stockInfo.stockAmountReserved", entity.quantity());
+      update.inc("stockInfo.amountAvailable", -entity.quantity());
+      update.inc("stockInfo.amountReserved", entity.quantity());
 
       bulkOps.updateOne(query, update);
     });

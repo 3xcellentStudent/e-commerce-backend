@@ -51,8 +51,12 @@ public class CheckoutSessionCoordinator {
 
     ResponseEntity<StripeCheckoutCompletedDto> stripeResponse = createSessionService.create(cart, validatedArray);
 
-    if(!stripeResponse.getStatusCode().is2xxSuccessful()){
-      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error occurred while sending request to Stripe !");
+    if(stripeResponse.getBody() == null && stripeResponse.getStatusCode().is2xxSuccessful()){
+      return ResponseEntity.status(HttpStatus.NO_CONTENT)
+      .body("Unable to initiate the Stripe payment process. Please try again in a minute or contact customer support.");
+    } else if(!stripeResponse.getStatusCode().is2xxSuccessful()){
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+      .body("Error occurred while requesting new checkout session in Stripe !");
     }
     
     productVariationService.bulkOpsInventoryUpdate(cart);
@@ -68,13 +72,8 @@ public class CheckoutSessionCoordinator {
     orderDataDto.setCreatedAt(sessionDto.created());
     orderDataDto.setExpiresAt(sessionDto.expiresAt());
       
-    OrderModel orderRes = ordersService.create(orderDataDto);
+    ordersService.create(orderDataDto);
 
-    // System.out.println(orderRes.getCheckoutId());
-
-    // Map<String, String> data = new HashMap<>();
-    // data.put("clientSecret", sessionDto.clientSecret());
-    // 
     return ResponseEntity.ok(sessionDto.clientSecret());
   }
 

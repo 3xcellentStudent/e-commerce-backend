@@ -69,8 +69,8 @@ public class MongoDbMainService {
     return new PageImpl<>(list, pageable, total);
   }
 
-  public <T> List<T> findManyById(String selector, List<String> id, Class<T> someClass, String collection){
-    Query query = Query.query(Criteria.where(selector).in(id));
+  public <T> List<T> findManyById(String selector, List<String> ids, Class<T> someClass, String collection){
+    Query query = Query.query(Criteria.where(selector).in(ids));
     
     List<T> documents = mongoTemplate.find(query, someClass, collection)
     .stream().filter(Objects::nonNull).toList();
@@ -78,7 +78,7 @@ public class MongoDbMainService {
     return documents;
   }
 
-  public <T> List<T> findManyById(String selector, String id, Class<T> someClass, String collectionName){
+  public <T> List<T> findManyByOneId(String selector, String id, Class<T> someClass, String collectionName){
     Query query = Query.query(Criteria.where(selector).is(id));
     List<T> foundObject = mongoTemplate.find(query, someClass, collectionName);
 

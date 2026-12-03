@@ -77,7 +77,7 @@ public class ProductVariationController {
     if(!isExists){
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document with ID: \"" + parentId + "\" was not found");
     }
-    List<ProductVariationModel> variations = mainService.findManyById("parentId", parentId, ProductVariationModel.class, variationCollection);
+    List<ProductVariationModel> variations = mainService.findManyByOneId("parentId", parentId, ProductVariationModel.class, variationCollection);
     return ResponseEntity.ok(variations);
   }
 

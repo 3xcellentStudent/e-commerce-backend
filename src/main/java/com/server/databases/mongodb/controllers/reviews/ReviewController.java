@@ -113,7 +113,7 @@ public class ReviewController {
     if(!isExists){
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document with ID \"" + parentId + "\" does not exist !");
     }
-    List<ReviewsModel> docslist =  mainService.findManyById("parentId", parentId, ReviewsModel.class, reviewsCollection);
+    List<ReviewsModel> docslist =  mainService.findManyByOneId("parentId", parentId, ReviewsModel.class, reviewsCollection);
 
     return ResponseEntity.ok(docslist);
   }

@@ -109,7 +109,7 @@ public class ProductParentController {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(message);
     } else {
       List<ProductVariationModel> variationDoc = mainService
-      .findManyById("parentId", parentDoc.getId(), ProductVariationModel.class, variationCollection);
+      .findManyByOneId("parentId", parentDoc.getId(), ProductVariationModel.class, variationCollection);
 
       parentDoc.setVariations(variationDoc);
 
