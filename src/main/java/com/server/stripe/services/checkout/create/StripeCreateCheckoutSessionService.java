@@ -1,7 +1,9 @@
 package com.server.stripe.services.checkout.create;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -58,7 +60,6 @@ public class StripeCreateCheckoutSessionService {
     List<CheckoutCreateSessionClientRequestDto> cart,
     List<ProductVariationModel> validatedArray
   ){
-    
     StringBuilder requestBody = new StringBuilder();
     
     Instant expireTime = Instant.now().plus(30, ChronoUnit.MINUTES);
@@ -68,15 +69,17 @@ public class StripeCreateCheckoutSessionService {
     requestBody.append("&ui_mode=embedded");
     requestBody.append("&invoice_creation[enabled]=true");
     requestBody.append("&shipping_address_collection[allowed_countries][]=CA");
-    requestBody.append("&return_url=").append(URI.create(stripeCheckoutReturnUrl));
-    requestBody.append("&expires_at=").append(expireTime.getEpochSecond());
+    // requestBody.append("&return_url=").append(URI.create(stripeCheckoutReturnUrl));
+    // requestBody.append("&expires_at=").append(expireTime.getEpochSecond());
+    requestBody.append("&return_url=" + URLEncoder.encode(stripeCheckoutReturnUrl, StandardCharsets.UTF_8));
+    requestBody.append("&expires_at=" + expireTime.getEpochSecond());
     
     for(int i = 0; i < validatedArray.size(); i++){
       ProductVariationModel entity = validatedArray.get(i);
       CheckoutCreateSessionClientRequestDto cartEntity = cart.get(i);
 
-      requestBody.append("&line_items[" + i + "][price_data][currency]=" + entity.getStockInfo().getCurrency());
-      requestBody.append("&line_items[" + i + "][price_data][product_data][name]=" + entity.getProductName());
+      requestBody.append("&line_items[" + i + "][price_data][currency]=" + URLEncoder.encode(entity.getStockInfo().getCurrency(), StandardCharsets.UTF_8));
+      requestBody.append("&line_items[" + i + "][price_data][product_data][name]=" + URLEncoder.encode(entity.getProductName(), StandardCharsets.UTF_8));
       requestBody.append("&line_items[" + i + "][price_data][unit_amount]=" + entity.getStockInfo().getPriceInCents());
       requestBody.append("&line_items[" + i + "][quantity]=" + cartEntity.quantity());
     }

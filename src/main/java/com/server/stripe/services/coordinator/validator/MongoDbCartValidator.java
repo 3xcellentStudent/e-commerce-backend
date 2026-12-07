@@ -78,11 +78,11 @@ public class MongoDbCartValidator {
       }
     }
 
-  if(errorsArray.isEmpty()) {
-    throw new CartValidationException(errorsArray);
-  } else {
-    return validProducts;
-  }
+    if(!errorsArray.isEmpty()) {
+      throw new CartValidationException(errorsArray);
+    } else {
+      return validProducts;
+    }
 
 
 

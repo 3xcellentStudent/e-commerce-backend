@@ -52,10 +52,10 @@ public class CheckoutSessionCoordinator {
     ResponseEntity<StripeCheckoutCompletedDto> stripeResponse = createSessionService.create(cart, validatedArray);
 
     if(stripeResponse.getBody() == null && stripeResponse.getStatusCode().is2xxSuccessful()){
-      return ResponseEntity.status(HttpStatus.NO_CONTENT)
+      return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
       .body("Unable to initiate the Stripe payment process. Please try again in a minute or contact customer support.");
     } else if(!stripeResponse.getStatusCode().is2xxSuccessful()){
-      return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+      return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
       .body("Error occurred while requesting new checkout session in Stripe !");
     }
     
@@ -74,7 +74,10 @@ public class CheckoutSessionCoordinator {
       
     ordersService.create(orderDataDto);
 
-    return ResponseEntity.ok(sessionDto.clientSecret());
+    Map<String, Object> response = new HashMap<>();
+    response.put("clientSecret", sessionDto.clientSecret());
+
+    return ResponseEntity.ok(response);
   }
 
   public ResponseEntity<Object> updateExpiredSession(StripeCheckoutExpiredDto object){
