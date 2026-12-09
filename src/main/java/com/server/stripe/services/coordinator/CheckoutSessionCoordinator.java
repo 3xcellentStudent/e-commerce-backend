@@ -75,7 +75,7 @@ public class CheckoutSessionCoordinator {
     ordersService.create(orderDataDto);
 
     Map<String, Object> response = new HashMap<>();
-    response.put("clientSecret", sessionDto.clientSecret());
+    response.put("data", Map.of("clientSecret", sessionDto.clientSecret()));
 
     return ResponseEntity.ok(response);
   }
@@ -100,22 +100,22 @@ public class CheckoutSessionCoordinator {
     return ResponseEntity.ok(updatedDoc);
   }
 
-  @Scheduled(fixedRate = 1800000)
-  public void scheduledUpdate(){
-    try {
-      List<OrderModel> matchedOrders = ordersService.getExpiredOrders();
-      System.out.println("ORDERS:" + matchedOrders.size());
+  // @Scheduled(fixedRate = 1800000)
+  // public void scheduledUpdate(){
+  //   try {
+  //     List<OrderModel> matchedOrders = ordersService.getExpiredOrders();
+  //     System.out.println("ORDERS:" + matchedOrders.size());
   
-      if(matchedOrders.size() == 0){
-        return;
-      }
+  //     if(matchedOrders.size() == 0){
+  //       return;
+  //     }
   
-      List<StripeCheckoutExpiredDto> sessionsList = expireCheckoutService
-      .getMulti(matchedOrders.stream().map(entity -> entity.getCheckoutId()).toList());
+  //     List<StripeCheckoutExpiredDto> sessionsList = expireCheckoutService
+  //     .getMulti(matchedOrders.stream().map(entity -> entity.getCheckoutId()).toList());
   
-      ordersService.bulkUpdate(sessionsList);
-    } catch(Exception error){
-      logger.error("Failed to bulk update expired orders !", error);
-    }
-  }
+  //     ordersService.bulkUpdate(sessionsList);
+  //   } catch(Exception error){
+  //     logger.error("Failed to bulk update expired orders !", error);
+  //   }
+  // }
 }
